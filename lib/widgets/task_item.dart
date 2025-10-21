@@ -43,7 +43,6 @@ class _TaskItemState extends State<TaskItem> with SingleTickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
-    // Форматирование даты создания
     final dateFormat = DateFormat('dd.MM.yyyy HH:mm');
     final formattedDate = dateFormat.format(widget.task.createdAt);
 
@@ -79,7 +78,6 @@ class _TaskItemState extends State<TaskItem> with SingleTickerProviderStateMixin
           ),
         ),
         confirmDismiss: (direction) async {
-          // Показываем диалог подтверждения только здесь
           return await showDialog(
             context: context,
             builder: (BuildContext context) {
@@ -108,7 +106,6 @@ class _TaskItemState extends State<TaskItem> with SingleTickerProviderStateMixin
           );
         },
         onDismissed: (direction) {
-          // Вызываем onDelete без дополнительного диалога
           widget.onDelete();
         },
         child: GestureDetector(
@@ -160,7 +157,6 @@ class _TaskItemState extends State<TaskItem> with SingleTickerProviderStateMixin
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Кастомный чекбокс
                       Container(
                         width: 28,
                         height: 28,
@@ -191,12 +187,10 @@ class _TaskItemState extends State<TaskItem> with SingleTickerProviderStateMixin
                       ),
                       const SizedBox(width: 16),
                       
-                      // Контент задачи
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Заголовок с эмодзи
                             Text(
                               widget.task.title,
                               style: TextStyle(
@@ -212,8 +206,7 @@ class _TaskItemState extends State<TaskItem> with SingleTickerProviderStateMixin
                               ),
                             ),
                             const SizedBox(height: 6),
-                            
-                            // Описание
+
                             Text(
                               widget.task.description,
                               style: TextStyle(
@@ -231,7 +224,6 @@ class _TaskItemState extends State<TaskItem> with SingleTickerProviderStateMixin
                             ),
                             const SizedBox(height: 8),
                             
-                            // Метаинформация
                             Row(
                               children: [
                                 Icon(
@@ -275,8 +267,7 @@ class _TaskItemState extends State<TaskItem> with SingleTickerProviderStateMixin
                           ],
                         ),
                       ),
-                      
-                      // Индикатор свайпа
+
                       Icon(
                         Icons.chevron_left_rounded,
                         color: Colors.grey.shade300,

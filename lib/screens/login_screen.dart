@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 
 /// Экран входа в систему
-/// Позволяет пользователю войти с логином и паролем
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -25,7 +24,6 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  /// Обработка входа в систему
   Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -44,7 +42,6 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       if (success) {
-        // Переход на экран списка задач при успешном входе
         Navigator.of(context).pushReplacementNamed('/tasks');
       } else {
         // Показываем сообщение об ошибке
@@ -77,7 +74,6 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        // Градиентный фон
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -99,7 +95,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Логотип с героической анимацией
                     Hero(
                       tag: 'app_logo',
                       child: Container(
@@ -125,7 +120,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 40),
                     
-                    // Заголовок с улучшенной типографикой
                     Text(
                       'Task Manager',
                       style: Theme.of(context).textTheme.displayLarge?.copyWith(
@@ -145,7 +139,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 48),
                     
-                    // Glassmorphism контейнер для формы
                     Container(
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
@@ -165,7 +158,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       child: Column(
                         children: [
-                          // Поле ввода логина с новым стилем
                           TextFormField(
                             controller: _usernameController,
                             style: const TextStyle(color: Colors.white),
@@ -214,7 +206,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           const SizedBox(height: 20),
                           
-                          // Поле ввода пароля
                           TextFormField(
                             controller: _passwordController,
                             obscureText: _obscurePassword,
@@ -278,7 +269,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           const SizedBox(height: 28),
                           
-                          // Кнопка входа с градиентом
                           Container(
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(

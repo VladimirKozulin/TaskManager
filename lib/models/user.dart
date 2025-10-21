@@ -8,7 +8,6 @@ class User {
     required this.password,
   });
 
-  /// Преобразование в JSON
   Map<String, dynamic> toJson() {
     return {
       'username': username,
@@ -16,7 +15,6 @@ class User {
     };
   }
 
-  /// Создание из JSON
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
       username: json['username'] as String,

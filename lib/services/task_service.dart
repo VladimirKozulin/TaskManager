@@ -1,9 +1,7 @@
 import '../models/task.dart';
 
 /// Сервис управления задачами
-/// Предоставляет CRUD операции для работы с задачами
 class TaskService {
-  // Список задач в памяти (мок-данные)
   final List<Task> _tasks = [
     Task(
       id: '1',
@@ -28,16 +26,12 @@ class TaskService {
     ),
   ];
 
-  /// Получить все задачи
   Future<List<Task>> getAllTasks() async {
-    // Имитация задержки сетевого запроса (уменьшена для производительности)
     await Future.delayed(const Duration(milliseconds: 100));
     return List.unmodifiable(_tasks);
   }
 
-  /// Получить задачу по ID
   Future<Task?> getTaskById(String id) async {
-    // Без задержки - мгновенный поиск в памяти
     try {
       return _tasks.firstWhere((task) => task.id == id);
     } catch (e) {
@@ -45,9 +39,7 @@ class TaskService {
     }
   }
 
-  /// Добавить новую задачу
   Future<Task> addTask(String title, String description) async {
-    // Минимальная задержка
     await Future.delayed(const Duration(milliseconds: 50));
     
     final newTask = Task(
@@ -62,9 +54,7 @@ class TaskService {
     return newTask;
   }
 
-  /// Обновить задачу
   Future<Task> updateTask(Task updatedTask) async {
-    // Без задержки - мгновенное обновление в памяти
     final index = _tasks.indexWhere((task) => task.id == updatedTask.id);
     if (index != -1) {
       _tasks[index] = updatedTask;
@@ -74,7 +64,6 @@ class TaskService {
     throw Exception('Задача не найдена');
   }
 
-  /// Переключить статус выполнения задачи
   Future<Task> toggleTaskCompletion(String id) async {
     final task = await getTaskById(id);
     if (task != null) {
@@ -85,13 +74,10 @@ class TaskService {
     throw Exception('Задача не найдена');
   }
 
-  /// Удалить задачу
   Future<void> deleteTask(String id) async {
-    // Без задержки - мгновенное удаление из памяти
     _tasks.removeWhere((task) => task.id == id);
   }
 
-  /// Получить количество невыполненных задач
   Future<int> getIncompleteTasksCount() async {
     final tasks = await getAllTasks();
     return tasks.where((task) => !task.isCompleted).length;

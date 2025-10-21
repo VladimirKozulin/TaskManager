@@ -5,7 +5,6 @@ import '../widgets/task_item.dart';
 import '../widgets/add_task_dialog.dart';
 
 /// Экран списка задач
-/// Отображает все задачи и позволяет управлять ими
 class TaskListScreen extends StatefulWidget {
   const TaskListScreen({super.key});
 
@@ -24,7 +23,6 @@ class _TaskListScreenState extends State<TaskListScreen> {
     _loadTasks();
   }
 
-  /// Загрузка списка задач
   Future<void> _loadTasks() async {
     setState(() {
       _isLoading = true;
@@ -33,7 +31,6 @@ class _TaskListScreenState extends State<TaskListScreen> {
     try {
       final tasks = await _taskService.getAllTasks();
       setState(() {
-        // Создаем изменяемую копию списка
         _tasks = List<Task>.from(tasks);
         _isLoading = false;
       });
@@ -52,7 +49,6 @@ class _TaskListScreenState extends State<TaskListScreen> {
     }
   }
 
-  /// Показать диалог добавления новой задачи
   Future<void> _showAddTaskDialog() async {
     final result = await showDialog<Map<String, String>>(
       context: context,
@@ -65,8 +61,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
           result['title']!,
           result['description']!,
         );
-        
-        // Оптимизация: добавляем задачу локально без перезагрузки
+
         setState(() {
           _tasks.add(newTask);
         });
@@ -91,9 +86,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
     }
   }
 
-  /// Переключить статус выполнения задачи
   Future<void> _toggleTaskCompletion(Task task) async {
-    // Оптимистичное обновление UI (сначала меняем UI, потом отправляем на сервер)
     final taskIndex = _tasks.indexWhere((t) => t.id == task.id);
     if (taskIndex == -1) return;
     
@@ -102,10 +95,8 @@ class _TaskListScreenState extends State<TaskListScreen> {
     });
     
     try {
-      // Обновляем на "сервере" в фоне
       await _taskService.toggleTaskCompletion(task.id);
     } catch (e) {
-      // В случае ошибки откатываем изменения
       setState(() {
         _tasks[taskIndex] = task;
       });
@@ -120,22 +111,15 @@ class _TaskListScreenState extends State<TaskListScreen> {
     }
   }
 
-  /// Удалить задачу
   Future<void> _deleteTask(Task task) async {
-    // Диалог подтверждения теперь в TaskItem (Dismissible)
-    // Здесь только логика удаления
-    
-    // Сохраняем задачу для возможного отката
     final taskIndex = _tasks.indexWhere((t) => t.id == task.id);
     final removedTask = task;
     
-    // Оптимистичное удаление из UI
     setState(() {
       _tasks.removeWhere((t) => t.id == task.id);
     });
     
     try {
-      // Удаляем на "сервере" в фоне
       await _taskService.deleteTask(task.id);
       
       if (!mounted) return;
@@ -147,7 +131,6 @@ class _TaskListScreenState extends State<TaskListScreen> {
         ),
       );
     } catch (e) {
-      // В случае ошибки возвращаем задачу обратно
       setState(() {
         _tasks.insert(taskIndex, removedTask);
       });
@@ -162,7 +145,6 @@ class _TaskListScreenState extends State<TaskListScreen> {
     }
   }
 
-  /// Выход из системы
   Future<void> _handleLogout() async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -189,7 +171,6 @@ class _TaskListScreenState extends State<TaskListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Подсчет активных и выполненных задач
     final activeTasks = _tasks.where((task) => !task.isCompleted).length;
     final completedTasks = _tasks.where((task) => task.isCompleted).length;
 
@@ -208,7 +189,6 @@ class _TaskListScreenState extends State<TaskListScreen> {
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                // Статистика задач
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
@@ -234,8 +214,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
                     ],
                   ),
                 ),
-                
-                // Список задач
+
                 Expanded(
                   child: _tasks.isEmpty
                       ? Center(
@@ -315,7 +294,6 @@ class _TaskListScreenState extends State<TaskListScreen> {
     );
   }
 
-  /// Виджет статистики
   Widget _buildStatItem(String label, String value, Color color) {
     return Column(
       children: [

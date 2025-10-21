@@ -14,7 +14,6 @@ class Task {
     required this.createdAt,
   });
 
-  /// Создание копии задачи с измененными полями
   Task copyWith({
     String? id,
     String? title,
@@ -31,7 +30,6 @@ class Task {
     );
   }
 
-  /// Преобразование в JSON
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -42,7 +40,6 @@ class Task {
     };
   }
 
-  /// Создание из JSON
   factory Task.fromJson(Map<String, dynamic> json) {
     return Task(
       id: json['id'] as String,

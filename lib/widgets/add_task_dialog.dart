@@ -20,7 +20,6 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
     super.dispose();
   }
 
-  /// Обработка сохранения задачи
   void _handleSave() {
     if (_formKey.currentState!.validate()) {
       Navigator.of(context).pop({
@@ -46,7 +45,6 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Поле ввода заголовка
               TextFormField(
                 controller: _titleController,
                 decoration: const InputDecoration(
@@ -69,7 +67,6 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
               ),
               const SizedBox(height: 16),
               
-              // Поле ввода описания
               TextFormField(
                 controller: _descriptionController,
                 decoration: const InputDecoration(
@@ -93,13 +90,11 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
         ),
       ),
       actions: [
-        // Кнопка отмены
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Отмена'),
         ),
-        
-        // Кнопка сохранения
+
         ElevatedButton(
           onPressed: _handleSave,
           child: const Text('Добавить'),
