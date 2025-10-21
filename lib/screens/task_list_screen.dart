@@ -122,61 +122,43 @@ class _TaskListScreenState extends State<TaskListScreen> {
 
   /// Удалить задачу
   Future<void> _deleteTask(Task task) async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Удалить задачу?'),
-        content: Text('Вы уверены, что хотите удалить задачу "${task.title}"?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Отмена'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Удалить'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm == true) {
-      // Сохраняем задачу для возможного отката
-      final taskIndex = _tasks.indexWhere((t) => t.id == task.id);
-      final removedTask = task;
+    // Диалог подтверждения теперь в TaskItem (Dismissible)
+    // Здесь только логика удаления
+    
+    // Сохраняем задачу для возможного отката
+    final taskIndex = _tasks.indexWhere((t) => t.id == task.id);
+    final removedTask = task;
+    
+    // Оптимистичное удаление из UI
+    setState(() {
+      _tasks.removeWhere((t) => t.id == task.id);
+    });
+    
+    try {
+      // Удаляем на "сервере" в фоне
+      await _taskService.deleteTask(task.id);
       
-      // Оптимистичное удаление из UI
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Задача удалена'),
+          backgroundColor: Colors.orange,
+          duration: Duration(seconds: 1),
+        ),
+      );
+    } catch (e) {
+      // В случае ошибки возвращаем задачу обратно
       setState(() {
-        _tasks.removeWhere((t) => t.id == task.id);
+        _tasks.insert(taskIndex, removedTask);
       });
       
-      try {
-        // Удаляем на "сервере" в фоне
-        await _taskService.deleteTask(task.id);
-        
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Задача удалена'),
-            backgroundColor: Colors.orange,
-            duration: Duration(seconds: 1),
-          ),
-        );
-      } catch (e) {
-        // В случае ошибки возвращаем задачу обратно
-        setState(() {
-          _tasks.insert(taskIndex, removedTask);
-        });
-        
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Ошибка удаления задачи: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Ошибка удаления задачи: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
@@ -302,9 +284,33 @@ class _TaskListScreenState extends State<TaskListScreen> {
                 ),
               ],
             ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _showAddTaskDialog,
-        child: const Icon(Icons.add),
+      floatingActionButton: Container(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF6C5CE7), Color(0xFFA29BFE)],
+          ),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF6C5CE7).withOpacity(0.4),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: FloatingActionButton.extended(
+          onPressed: _showAddTaskDialog,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          icon: const Icon(Icons.add_rounded, size: 24),
+          label: const Text(
+            'Новая задача',
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 15,
+            ),
+          ),
+        ),
       ),
     );
   }
