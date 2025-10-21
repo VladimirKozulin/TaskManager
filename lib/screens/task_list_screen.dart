@@ -33,7 +33,8 @@ class _TaskListScreenState extends State<TaskListScreen> {
     try {
       final tasks = await _taskService.getAllTasks();
       setState(() {
-        _tasks = tasks;
+        // Создаем изменяемую копию списка
+        _tasks = List<Task>.from(tasks);
         _isLoading = false;
       });
     } catch (e) {
@@ -60,18 +61,22 @@ class _TaskListScreenState extends State<TaskListScreen> {
 
     if (result != null) {
       try {
-        await _taskService.addTask(
+        final newTask = await _taskService.addTask(
           result['title']!,
           result['description']!,
         );
         
-        _loadTasks();
+        // Оптимизация: добавляем задачу локально без перезагрузки
+        setState(() {
+          _tasks.add(newTask);
+        });
         
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Задача добавлена'),
             backgroundColor: Colors.green,
+            duration: Duration(seconds: 1),
           ),
         );
       } catch (e) {
@@ -88,10 +93,23 @@ class _TaskListScreenState extends State<TaskListScreen> {
 
   /// Переключить статус выполнения задачи
   Future<void> _toggleTaskCompletion(Task task) async {
+    // Оптимистичное обновление UI (сначала меняем UI, потом отправляем на сервер)
+    final taskIndex = _tasks.indexWhere((t) => t.id == task.id);
+    if (taskIndex == -1) return;
+    
+    setState(() {
+      _tasks[taskIndex] = task.copyWith(isCompleted: !task.isCompleted);
+    });
+    
     try {
+      // Обновляем на "сервере" в фоне
       await _taskService.toggleTaskCompletion(task.id);
-      _loadTasks();
     } catch (e) {
+      // В случае ошибки откатываем изменения
+      setState(() {
+        _tasks[taskIndex] = task;
+      });
+      
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -124,18 +142,33 @@ class _TaskListScreenState extends State<TaskListScreen> {
     );
 
     if (confirm == true) {
+      // Сохраняем задачу для возможного отката
+      final taskIndex = _tasks.indexWhere((t) => t.id == task.id);
+      final removedTask = task;
+      
+      // Оптимистичное удаление из UI
+      setState(() {
+        _tasks.removeWhere((t) => t.id == task.id);
+      });
+      
       try {
+        // Удаляем на "сервере" в фоне
         await _taskService.deleteTask(task.id);
-        _loadTasks();
         
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Задача удалена'),
             backgroundColor: Colors.orange,
+            duration: Duration(seconds: 1),
           ),
         );
       } catch (e) {
+        // В случае ошибки возвращаем задачу обратно
+        setState(() {
+          _tasks.insert(taskIndex, removedTask);
+        });
+        
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

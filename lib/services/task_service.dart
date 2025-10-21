@@ -30,14 +30,14 @@ class TaskService {
 
   /// Получить все задачи
   Future<List<Task>> getAllTasks() async {
-    // Имитация задержки сетевого запроса
-    await Future.delayed(const Duration(milliseconds: 300));
+    // Имитация задержки сетевого запроса (уменьшена для производительности)
+    await Future.delayed(const Duration(milliseconds: 100));
     return List.unmodifiable(_tasks);
   }
 
   /// Получить задачу по ID
   Future<Task?> getTaskById(String id) async {
-    await Future.delayed(const Duration(milliseconds: 200));
+    // Без задержки - мгновенный поиск в памяти
     try {
       return _tasks.firstWhere((task) => task.id == id);
     } catch (e) {
@@ -47,7 +47,8 @@ class TaskService {
 
   /// Добавить новую задачу
   Future<Task> addTask(String title, String description) async {
-    await Future.delayed(const Duration(milliseconds: 300));
+    // Минимальная задержка
+    await Future.delayed(const Duration(milliseconds: 50));
     
     final newTask = Task(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -63,8 +64,7 @@ class TaskService {
 
   /// Обновить задачу
   Future<Task> updateTask(Task updatedTask) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    
+    // Без задержки - мгновенное обновление в памяти
     final index = _tasks.indexWhere((task) => task.id == updatedTask.id);
     if (index != -1) {
       _tasks[index] = updatedTask;
@@ -87,7 +87,7 @@ class TaskService {
 
   /// Удалить задачу
   Future<void> deleteTask(String id) async {
-    await Future.delayed(const Duration(milliseconds: 300));
+    // Без задержки - мгновенное удаление из памяти
     _tasks.removeWhere((task) => task.id == id);
   }
 
